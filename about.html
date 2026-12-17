@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About, Adeline</title>
+<link rel="preload" href="Fonts/Test%20Untitled%20Collection/Test%20Untitled%20Sans/test-untitled-sans-vf-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="Fonts/fonts.css">
+<style>
+  :root{
+    --font-display: 'Untitled Serif', Georgia, serif;
+    --font-nav: 'Untitled Sans', system-ui, sans-serif;
+    --bg: #0b0b0d;
+    --panel: #131316;
+    --panel-2: #1a1a1e;
+    --line: #2a2a2f;
+    --ink: #ece9e2;
+    --ink-dim: #8d8b88;
+    --accent: #e0a458;
+    --accent-dim: #6e5934;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-nav);
+    overflow-x:hidden;
+    cursor:default;
+  }
+  ::selection{background:var(--accent);color:#0b0b0d;}
+
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:999;
+    opacity:0.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+
+  /* ---------- NAV ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:28px 48px;
+    background:var(--bg);
+  }
+  /* open menu: header sits over the white overlay, so invert instead of filling */
+  header:has(.menu-toggle.open){background:transparent; mix-blend-mode:difference;}
+  .logo{font-family:var(--font-display); font-size:20px; font-weight:400; letter-spacing:0.01em;}
+  nav{display:flex; gap:36px;}
+  nav a{
+    font-family:var(--font-nav); font-weight:400; font-size:14px; text-transform:none;
+    letter-spacing:0; opacity:0.8; position:relative; padding-bottom:2px;
+    transition:opacity .25s ease;
+  }
+  nav a::after{
+    content:''; position:absolute; left:0; bottom:0; width:0; height:1px;
+    background:currentColor; transition:width .3s ease;
+  }
+  /* link hover (shared): soft-yellow colour + gentle wiggle */
+  header nav a::after{display:none;}
+  header nav a{transition:opacity .25s ease, color .25s ease;}
+  header nav a:hover{opacity:1; color:#f7cffc; animation:link-wiggle .6s ease-in-out;}
+  nav a:hover{opacity:1;}
+  .mobile-nav-overlay a:hover::after{width:100%;}
+  .nav-cta{
+    font-family:var(--font-nav); font-weight:500; font-size:12px; text-transform:uppercase;
+    letter-spacing:0.08em; border:1px solid currentColor; padding:8px 16px; border-radius:100px;
+  }
+
+  /* ---------- MOBILE MENU ---------- */
+  .menu-toggle{
+    display:none; position:relative; width:26px; height:18px;
+    background:none; border:none; padding:0; cursor:pointer; z-index:210; color:var(--ink);
+  }
+  .menu-toggle span{
+    position:absolute; left:0; width:100%; height:1.5px; background:currentColor;
+    transition:top .25s ease, bottom .25s ease, transform .25s ease;
+  }
+  .menu-toggle span:first-child{top:0;}
+  .menu-toggle span:last-child{bottom:0;}
+  .menu-toggle.open span:first-child{top:8px; transform:rotate(45deg);}
+  .menu-toggle.open span:last-child{bottom:8px; transform:rotate(-45deg);}
+
+  .mobile-nav-overlay{
+    display:none; position:fixed; inset:0; background:#fff; z-index:90;
+    align-items:center; justify-content:center;
+  }
+  .mobile-nav-overlay.open{display:flex;}
+  .mobile-nav-overlay nav{display:flex; flex-direction:column; align-items:center; gap:32px;}
+  .mobile-nav-overlay a{
+    font-family:var(--font-display); font-weight:400; font-size:34px;
+    letter-spacing:-0.01em; color:#0b0b0d; opacity:1; text-transform:none;
+  }
+
+  /* ---------- WRAP ---------- */
+  .case{max-width:1220px; margin:0 auto; padding:0 48px;}
+
+  /* ---------- ABOUT HERO ---------- */
+  .case-hero.case{padding:150px 48px 0;}
+  .back-link{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--font-nav); font-weight:500; font-size:12px; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--ink-dim); margin-bottom:32px;
+    transition:color .2s ease;
+  }
+  .back-link:hover{color:#f7cffc; animation:link-wiggle .6s ease-in-out;}
+  .about-top{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px;}
+  .case-hero h1{
+    font-family:var(--font-display); font-weight:300; font-style:italic;
+    font-size:clamp(40px, 6vw, 76px); line-height:1.02; letter-spacing:-0.02em;
+  }
+  .resume-link{
+    display:inline-flex; align-items:center; gap:10px;
+    font-family:var(--font-nav); font-weight:500; font-size:12px; text-transform:uppercase;
+    letter-spacing:0.08em; border:1px solid currentColor; padding:10px 20px; border-radius:100px;
+    color:var(--ink); transition:color .2s ease, border-color .2s ease;
+  }
+  .resume-link:hover{color:#f7cffc; border-color:#f7cffc;}
+
+  /* ---------- ABOUT BODY ---------- */
+  .about-grid.case{
+    display:grid; grid-template-columns:1fr 0.9fr; gap:64px;
+    padding:64px 48px 96px; align-items:start;
+  }
+  .about-grid .photo{
+    background:var(--panel); border:1px solid var(--line); border-radius:20px;
+    overflow:hidden; position:sticky; top:120px;
+  }
+  .about-grid .photo img{width:100%; height:auto; display:block;}
+  .case-p{font-size:17px; font-weight:300; line-height:1.75; color:var(--ink); max-width:640px; margin-bottom:20px;}
+  .case-p:last-child{margin-bottom:0;}
+  .about-grid .case-p{text-align:justify;}
+  @media (max-width: 760px){ .about-grid .case-p{text-align:left;} }
+  .case-p.dim{color:var(--ink-dim);}
+  /* second typeface: serif accent phrases inside the sans body */
+  .case-p .serif{font-family:var(--font-display); font-weight:400; font-size:1.1em; letter-spacing:-0.005em; color:#f7cffc;}
+  .about-sub{
+    font-family:var(--font-display); font-weight:400; font-size:clamp(20px,2.2vw,26px);
+    letter-spacing:-0.01em; margin:36px 0 14px;
+  }
+  .about-sub:first-child{margin-top:0;}
+
+  /* ---------- OUTSIDE WORK ---------- */
+  .outside{margin-top:20px;}
+  .case-section{padding:0 0 96px;}
+  .case-tag{
+    font-family:var(--font-nav); font-weight:500; font-size:12px; text-transform:uppercase;
+    letter-spacing:0.12em; color:#6B6A6B; margin-bottom:16px; display:block;
+  }
+  .case-h2{
+    font-family:var(--font-display); font-weight:400; font-size:clamp(26px,3.2vw,42px);
+    letter-spacing:-0.02em; margin-bottom:28px; max-width:640px;
+  }
+  .photo-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:20px;
+  }
+  .photo-grid a{
+    border-radius:14px; overflow:hidden; border:1px solid var(--line);
+    aspect-ratio:3/4; display:block; background:var(--panel);
+  }
+  .photo-grid img{width:100%; height:100%; object-fit:cover; transition:transform .4s ease;}
+  .photo-grid a:hover img{transform:scale(1.04);}
+
+  /* ---------- CTA / FOOTER (shared) ---------- */
+  .cta{
+    padding:120px 48px; text-align:center; position:relative;
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+    border-top:1px solid var(--line);
+  }
+  .cta h2{
+    font-family:var(--font-display); font-weight:400; font-size:clamp(34px,6vw,80px);
+    letter-spacing:-0.03em; max-width:900px; line-height:1.05;
+  }
+  .about-label{font-family:var(--font-display); font-style:italic; font-weight:300; font-size:clamp(40px, min(7vw, 8.5vh), 108px); line-height:1.25; letter-spacing:-0.03em; color:var(--ink); align-self:flex-start; text-align:left;}
+  .cta-btn{
+    font-family:var(--font-nav); font-weight:300; font-size:clamp(24px,3vw,32px);
+    letter-spacing:-0.01em; color:#f7cffc;
+    align-self:flex-start; text-align:left;
+    background:none; border:none; padding:0; border-radius:0;
+    display:inline-flex; align-items:center; gap:14px;
+    transition:color .25s ease;
+  }
+  .cta-btn svg{flex-shrink:0; width:0.75em; height:0.75em;}
+  .cta-btn svg{transition:transform .25s ease;}
+  .cta-btn:hover{animation:link-wiggle .6s ease-in-out;}
+  .cta-btn:hover svg{transform:translateX(4px);}
+
+  footer{
+    padding:32px 48px 48px; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+    font-family:var(--font-nav); font-weight:400; font-size:14px; color:var(--ink-dim);
+  }
+  .footer-links{display:flex; gap:24px;}
+  .foot-dot{margin:0 10px;}
+  .foot-clock{font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .foot-live{
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:#3ddc84; margin-right:8px; vertical-align:middle; position:relative; top:-1px;
+    animation:foot-pulse 2s ease-out infinite;
+  }
+  @keyframes foot-pulse{
+    0%  {box-shadow:0 0 0 0 rgba(61,220,132,.55);}
+    70% {box-shadow:0 0 0 7px rgba(61,220,132,0);}
+    100%{box-shadow:0 0 0 0 rgba(61,220,132,0);}
+  }
+  @media (prefers-reduced-motion: reduce){ .foot-live{animation:none;} }
+  .footer-links a{opacity:0.75; transition:opacity .2s, color .25s ease;}
+  .footer-links a:hover{opacity:1; color:#f7cffc; animation:link-wiggle .6s ease-in-out;}
+  @keyframes link-wiggle{
+    0%  {transform:rotate(0) translateY(0);}
+    20% {transform:rotate(-2.5deg) translateY(-1px);}
+    45% {transform:rotate(2deg) translateY(0);}
+    70% {transform:rotate(-1deg) translateY(-.5px);}
+    100%{transform:rotate(0) translateY(0);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    header nav a:hover, .footer-links a:hover, .cta-btn:hover, .back-link:hover{animation:none;}
+    .cta-btn:hover svg{transform:none;}
+  }
+
+  @media (max-width: 900px){
+    .about-grid.case{grid-template-columns:1fr; gap:36px;}
+    .about-grid .photo{position:static; max-width:420px;}
+    .photo-grid{grid-template-columns:repeat(2,1fr);}
+  }
+
+  @media (max-width: 760px){
+    header{padding:20px 22px;}
+    header nav{display:none;}
+    .menu-toggle{display:block;}
+    .case-hero.case{padding:110px 22px 0;}
+    .about-grid.case{padding:48px 22px 72px;}
+    .case-section{padding:0 0 72px;}
+    .case{padding:0 22px;}
+    .cta, footer{padding-left:22px; padding-right:22px;}
+  }
+
+  /* line breaking: no single-word last lines in body text; even line lengths in headings */
+  p, li, dd, figcaption{text-wrap:pretty;}
+  h1, h2, h3, h4, .case-tagline, .about-label{text-wrap:balance;}
+
+  /* highlighted phrases in the intro: brighter text, no background */
+  .about-grid .case-p mark{background:none; color:var(--ink); font-weight:400;}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<header>
+  <a class="logo" href="./" aria-label="Adeline Kusuma, home">Adeline Kusuma</a>
+  <nav>
+    <a href="index.html#work">Work</a>
+    <a href="about.html">About</a>
+  </nav>
+  <button class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mobileNavOverlay">
+    <span></span><span></span>
+  </button>
+</header>
+
+<div class="mobile-nav-overlay" id="mobileNavOverlay">
+  <nav>
+    <a href="index.html#work">Work</a>
+    <a href="about.html">About</a>
+  </nav>
+</div>
+
+<script>
+(function(){
+  var btn = document.querySelector('.menu-toggle');
+  var overlay = document.getElementById('mobileNavOverlay');
+  if(!btn || !overlay) return;
+  function closeMenu(){
+    btn.classList.remove('open');
+    overlay.classList.remove('open');
+    btn.setAttribute('aria-expanded','false');
+    document.body.style.overflow='';
+  }
+  function openMenu(){
+    btn.classList.add('open');
+    overlay.classList.add('open');
+    btn.setAttribute('aria-expanded','true');
+    document.body.style.overflow='hidden';
+  }
+  btn.addEventListener('click', function(){
+    if(overlay.classList.contains('open')) closeMenu(); else openMenu();
+  });
+  overlay.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', closeMenu);
+  });
+})();
+</script>
+
+<!-- ABOUT HERO -->
+<section class="case-hero case">
+  <a class="back-link" href="index.html">&larr; Back to home</a>
+  <div class="about-top">
+    <h1>About</h1>
+    <a class="resume-link" href="assets/CV%20Adeline%202026%20Final.pdf" target="_blank" rel="noopener">View Resume</a>
+  </div>
+</section>
+
+<div class="case about-grid">
+  <div>
+    <p class="case-p dim">Adeline is a seasoned product designer with <mark>over 8 years of experience</mark>. She designs end-to-end products for B2B, SaaS and consumer companies of all sizes, including EdTech, business travel, loyalty and F&amp;B.</p>
+
+    <p class="case-p dim">For her, success means making things better for the user as well as the business. One initiative she led, an AI-assisted design workflow, <mark>cut design time from <span style="white-space:nowrap">7&ndash;10</span> days to <span style="white-space:nowrap">3&ndash;4</span></mark>.</p>
+
+    <p class="case-p dim">People enjoy working with her for her <mark>hands-on attitude and collaborative personality</mark>. Growing up in Jakarta, spending a semester in the United States, living in Bali and working with three Singaporean companies have made her professionally adaptable in diverse environments.</p>
+
+    <!-- OUTSIDE WORK (sits under the About text, in the left column) -->
+    <div class="outside">
+      <p class="case-p dim">Away from the screen, she enjoys making guilt-free drinks, from fresh papaya juice to mung bean juice. Her love of staying active also shows in her routine of lifting at the gym and playing padel.</p>
+    </div>
+  </div>
+  <div class="photo">
+    <img src="assets/about/profile.png" alt="Portrait of Adeline">
+  </div>
+</div>
+
+<!-- OUTSIDE WORK PHOTOS -->
+<section class="case-section">
+  <div class="case">
+    <div class="photo-grid">
+      <a href="assets/about/outside-1-panel.png" target="_blank" rel="noopener">
+        <img src="assets/about/outside-1-panel.png" alt="Adeline speaking on a panel discussion about career journeys">
+      </a>
+      <a href="assets/about/outside-2-conference.png" target="_blank" rel="noopener">
+        <img src="assets/about/outside-2-conference.png" alt="Adeline at Config APAC design conference in Singapore">
+      </a>
+      <a href="assets/about/outside-3-giftbox.png" target="_blank" rel="noopener">
+        <img src="assets/about/outside-3-giftbox.png" alt="A wedding favor box Adeline designed, monogrammed with D and A">
+      </a>
+      <a href="assets/about/outside-4-invite.png" target="_blank" rel="noopener">
+        <img src="assets/about/outside-4-invite.png" alt="A digital wedding invitation Adeline designed for her own wedding">
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contact">
+  <span class="about-label">Glad we could cross paths</span>
+  <a class="cta-btn" href="mailto:adelinekusuma1@gmail.com">Get in touch<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12H20M14 18L20 12L14 6"/></svg></a>
+</section>
+
+<footer>
+  <span>© 2026<span class="foot-dot" aria-hidden="true">•</span><time class="foot-clock" aria-label="Current time in Jakarta"><span class="foot-live" aria-hidden="true"></span>Jakarta <span class="foot-clock-time">--:--</span> WIB</time><span class="foot-dot" aria-hidden="true">•</span>Available worldwide</span>
+  <div class="footer-links">
+    <a href="assets/CV%20Adeline%202026%20Final.pdf" target="_blank" rel="noopener">Resume</a>
+    <a href="https://www.linkedin.com/in/adeline-atm/" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+</footer>
+
+<script>
+/* live Jakarta clock in the footer */
+(function(){
+  var el = document.querySelector('.foot-clock-time');
+  if(!el) return;
+  var fmt;
+  try{
+    fmt = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Jakarta', hour:'2-digit', minute:'2-digit', hour12:false});
+  }catch(e){ return; }
+  function tick(){
+    var t = fmt.format(new Date());
+    if(el.textContent !== t) el.textContent = t;
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+
+
+</body>
+</html>

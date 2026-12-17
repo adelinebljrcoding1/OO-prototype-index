@@ -1,358 +1,609 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>00. Design Handoff &amp; Flow Index</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Adeline Kusuma, Product & UI Design</title>
+<link rel="preload" href="Fonts/Test%20Untitled%20Collection/Test%20Untitled%20Sans/test-untitled-sans-vf-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="Fonts/fonts.css">
 <style>
   :root{
-    --ink:#12211b;
-    --paper:#faf9f6;
-    --card:#ffffff;
-    --line:#e4e1d8;
-    --green-deep:#0f2f23;
-    --green:#173d2e;
-    --green-soft:#e8efe9;
-    --muted:#6b7169;
-    --accent:#c8722c;
-    --disabled:#a9ada4;
-    --disabled-bg:#f1efe9;
-    --radius:10px;
-    --shadow:0 1px 2px rgba(18,33,27,.06), 0 8px 24px -16px rgba(18,33,27,.25);
+    --font-display: 'Untitled Serif', Georgia, serif;
+    --font-nav: 'Untitled Sans', system-ui, sans-serif;
+    --bg: #0b0b0d;
+    --panel: #131316;
+    --panel-2: #1a1a1e;
+    --line: #2a2a2f;
+    --ink: #ece9e2;
+    --ink-dim: #8d8b88;
+    --accent: #e0a458;
+    --accent-dim: #6e5934;
   }
-  *{box-sizing:border-box;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{background:var(--bg);}
   body{
-    margin:0;
-    background:var(--paper);
+    background:var(--bg);
     color:var(--ink);
-    font-family:"Söhne","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-    -webkit-font-smoothing:antialiased;
+    font-family:var(--font-nav);
+    overflow-x:hidden;
+    cursor:default;
   }
-  .wrap{max-width:1120px;margin:0 auto;padding:56px 28px 96px;}
+  ::selection{background:var(--accent);color:#0b0b0d;}
 
-  /* ---------- Cover header ---------- */
-  .cover{
-    background:linear-gradient(160deg,var(--green-deep),var(--green) 70%);
-    color:#fbf8f2;
-    border-radius:18px;
-    padding:44px 40px 36px;
+  /* grain overlay */
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:999;
+    opacity:0.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  a{color:inherit;text-decoration:none;}
+  .mono{font-family:var(--font-nav); font-weight:500;}
+
+  /* ---------- NAV ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:28px 48px;
+    background:var(--bg);
+  }
+  /* open menu: header sits over the white overlay, so invert instead of filling */
+  header:has(.menu-toggle.open){background:transparent; mix-blend-mode:difference;}
+  .logo{font-family:var(--font-display); font-size:20px; font-weight:400; letter-spacing:0.01em;}
+  nav{display:flex; gap:36px;}
+  nav a{
+    font-family:var(--font-nav); font-weight:400; font-size:14px; text-transform:none;
+    letter-spacing:0; opacity:0.8; position:relative; padding-bottom:2px;
+    transition:opacity .25s ease;
+  }
+  nav a::after{
+    content:''; position:absolute; left:0; bottom:0; width:0; height:1px;
+    background:currentColor; transition:width .3s ease;
+  }
+  /* link hover (shared): soft-yellow colour + gentle wiggle */
+  header nav a::after{display:none;}
+  header nav a{transition:opacity .25s ease, color .25s ease;}
+  header nav a:hover{opacity:1; color:#f7cffc; animation:link-wiggle .6s ease-in-out;}
+  nav a:hover{opacity:1;}
+  .mobile-nav-overlay a:hover::after{width:100%;}
+  .nav-cta{
+    font-family:var(--font-nav); font-weight:500; font-size:12px; text-transform:uppercase;
+    letter-spacing:0.08em; border:1px solid currentColor; padding:8px 16px; border-radius:100px;
+  }
+
+  /* ---------- MOBILE MENU ---------- */
+  .menu-toggle{
+    display:none; position:relative; width:26px; height:18px;
+    background:none; border:none; padding:0; cursor:pointer; z-index:210; color:var(--ink);
+  }
+  .menu-toggle span{
+    position:absolute; left:0; width:100%; height:1.5px; background:currentColor;
+    transition:top .25s ease, bottom .25s ease, transform .25s ease;
+  }
+  .menu-toggle span:first-child{top:0;}
+  .menu-toggle span:last-child{bottom:0;}
+  .menu-toggle.open span:first-child{top:8px; transform:rotate(45deg);}
+  .menu-toggle.open span:last-child{bottom:8px; transform:rotate(-45deg);}
+
+  .mobile-nav-overlay{
+    display:none; position:fixed; inset:0; background:#fff; z-index:90;
+    align-items:center; justify-content:center;
+  }
+  .mobile-nav-overlay.open{display:flex;}
+  .mobile-nav-overlay nav{display:flex; flex-direction:column; align-items:center; gap:32px;}
+  .mobile-nav-overlay a{
+    font-family:var(--font-display); font-weight:400; font-size:34px;
+    letter-spacing:-0.01em; color:#0b0b0d; opacity:1; text-transform:none;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    /* taller than the screen: the sentence stays pinned while the extra scroll fills it in */
+    height:170vh; height:170svh;
     position:relative;
-    overflow:hidden;
-    box-shadow:var(--shadow);
-  }
-  .cover::after{
-    content:"";
-    position:absolute;
-    right:-60px;top:-60px;
-    width:260px;height:260px;
-    border-radius:50%;
-    background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.10), transparent 70%);
-  }
-  .eyebrow{
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    font-size:12.5px;
-    letter-spacing:.10em;
-    text-transform:uppercase;
-    font-weight:600;
-    color:#c9e2d4;
-    margin-bottom:18px;
-  }
-  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
-  h1{
-    font-size:clamp(28px,4vw,40px);
-    line-height:1.12;
-    margin:0 0 14px;
-    font-weight:700;
-    letter-spacing:-.01em;
-    max-width:14ch;
-  }
-  .cover-meta{
-    margin-top:20px;
-    display:flex;
-    flex-wrap:wrap;
-    gap:10px;
-    margin-bottom:8px;
-  }
-  .meta-pill{
-    background:rgba(255,255,255,.08);
-    border:1px solid rgba(255,255,255,.16);
-    border-radius:999px;
-    padding:7px 14px;
-    font-size:12.5px;
-    color:#eef3ee;
-    display:flex;
-    gap:6px;
-    align-items:baseline;
-  }
-  .meta-pill b{color:#fff;font-weight:600;}
-  .cover-cta{
-    margin-top:26px;
-    display:inline-flex;
-    align-items:center;
-    gap:10px;
-    background:#fbf8f2;
-    color:var(--green-deep);
-    font-weight:600;
-    font-size:14.5px;
-    padding:12px 20px;
-    border-radius:9px;
-    text-decoration:none;
-    box-shadow:0 6px 18px -8px rgba(0,0,0,.35);
-    transition:transform .15s ease, box-shadow .15s ease;
-  }
-  .cover-cta:hover{transform:translateY(-1px);box-shadow:0 10px 22px -8px rgba(0,0,0,.4);}
-  .cover-cta svg{flex:none;}
-
-  /* ---------- Toolbar: platform switch + coverage ---------- */
-  .toolbar{
-    position:sticky;top:0;z-index:5;
-    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
-    margin:28px -28px 0;padding:14px 28px;
-    background:rgba(250,249,246,.94);backdrop-filter:blur(6px);
     border-bottom:1px solid var(--line);
   }
-  .seg{display:inline-flex;background:var(--disabled-bg);border:1px solid var(--line);border-radius:999px;padding:3px;}
-  .seg button{
-    border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--muted);
-    padding:7px 16px;border-radius:999px;cursor:pointer;
+  .hero-pin{
+    position:sticky; top:0;
+    min-height:100vh; min-height:100svh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:120px 48px 64px;
   }
-  .seg button[aria-pressed="true"]{background:var(--green);color:#fdfbf6;}
-  .coverage{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;}
-  .coverage b{color:var(--ink);}
-  .legend{display:inline-flex;align-items:center;gap:6px;}
+  .hero::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:100%;
+    background:
+      radial-gradient(ellipse 60% 40% at 80% 10%, rgba(224,164,88,0.10), transparent 60%),
+      radial-gradient(ellipse 50% 30% at 10% 0%, rgba(224,164,88,0.05), transparent 60%);
+    pointer-events:none;
+  }
+  .hero-eyebrow{
+    font-family:var(--font-nav); font-weight:500; font-size:12px; text-transform:uppercase;
+    letter-spacing:0.12em; color:#6B6A6B; margin-bottom:28px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .hero-eyebrow::before{
+    content:''; width:6px; height:6px; border-radius:50%; background:var(--accent);
+    box-shadow:0 0 0 4px rgba(224,164,88,0.15);
+  }
+  h1.display{
+    font-family:var(--font-display); font-weight:300;
+    font-size:clamp(40px, min(7vw, 8.5vh), 108px); line-height:1.25; letter-spacing:-0.03em;
+    max-width:1100px;
+  }
+  /* hover: playful jelly wiggle, each word wobbles in a quick wave */
+  .reveal-word.revealed{animation:none; opacity:1; transform:none;}
+  /* plays on hover, and also when JS adds .wiggle (on landing, then every 2 minutes) */
+  .word-hover:hover .reveal-word.revealed,
+  .word-hover.wiggle .reveal-word.revealed{
+    animation:word-wiggle .9s ease-in-out;
+    transform-origin:50% 85%;
+  }
+  .word-hover:hover .reveal-word.revealed:nth-of-type(2),
+  .word-hover.wiggle .reveal-word.revealed:nth-of-type(2){animation-delay:.08s;}
+  .word-hover:hover .reveal-word.revealed:nth-of-type(3),
+  .word-hover.wiggle .reveal-word.revealed:nth-of-type(3){animation-delay:.16s;}
+  @keyframes word-wiggle{
+    0%  {transform:rotate(0) translateY(0);}
+    20% {transform:rotate(-2.5deg) translateY(-0.02em);}
+    45% {transform:rotate(2deg) translateY(0.01em);}
+    70% {transform:rotate(-1deg) translateY(-0.01em);}
+    100%{transform:rotate(0) translateY(0);}
+  }
 
-  /* ---------- Journey ---------- */
-  .journey{
-    margin-top:18px;background:var(--card);border:1px solid var(--line);
-    border-radius:14px;padding:18px 20px 20px;
+  /* ---------- HERO INTRO: staggered wave reveal ---------- */
+  .reveal-word{
+    display:inline-block;
+    opacity:0;
+    transform:translateY(0.4em);
+    animation:wave-reveal .7s cubic-bezier(.22,1,.36,1) forwards;
+    animation-delay:calc(var(--i) * 45ms);
   }
-  .journey-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px;}
-  .journey-head h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.005em;}
-  .journey-head h2 .num{color:var(--muted);font-weight:600;margin-right:6px;}
-  .journey-count{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;}
-  .journey-desc{margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.45;}
-  .group{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line);}
-  .group:first-of-type{border-top:0;}
-  .group-label{
-    flex:none;width:96px;padding-top:7px;
-    font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  @keyframes wave-reveal{
+    to{ opacity:1; transform:translateY(0); }
   }
-  .chips{display:flex;flex-wrap:wrap;gap:8px;}
-  .chip{
-    display:inline-flex;align-items:center;gap:7px;
-    padding:7px 12px;border:1px solid var(--line);border-radius:999px;
-    background:var(--paper);color:var(--ink);text-decoration:none;
-    font-size:13px;font-weight:500;line-height:1.3;
-    transition:border-color .15s ease, background .15s ease;
+  @media (prefers-reduced-motion: reduce){
+    .reveal-word{ animation:none; opacity:1; transform:none; }
   }
-  a.chip:hover{border-color:var(--green);background:var(--green-soft);}
-  .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--green);}
-  .dot.pending{background:var(--accent);}
-  .dot.none{background:transparent;border:1.5px solid var(--disabled);}
-  .chip-note{font-size:11px;font-weight:600;color:var(--accent);}
-  .chip.is-none{background:var(--disabled-bg);color:var(--disabled);cursor:default;}
-  .chip.is-none .chip-note{color:var(--disabled);}
-  @media (max-width:640px){
-    .wrap{padding:36px 16px 72px;}
-    .cover{padding:32px 22px 28px;}
-    .toolbar{margin:24px -16px 0;padding:12px 16px;}
-    .group{flex-direction:column;gap:6px;}
-    .group-label{width:auto;padding-top:0;}
-    .journey{padding:16px;}
+
+  /* ---------- HERO SCROLL: words fill from dim to bright as you scroll ---------- */
+  .scroll-fill .reveal-word{
+    color:rgba(236,233,226,0.2);
+    transition:color .45s ease;
   }
+  .scroll-fill .reveal-word.lit{color:var(--ink);}
+  .nobr{white-space:nowrap;}
+  .nobr .word-hover{white-space:normal;}
+  .scroll-fill .word-hover .reveal-word.lit{color:var(--accent);}
+  .scroll-fill .reveal-word .punct{color:rgba(236,233,226,0.2); transition:color .45s ease;}
+  .scroll-fill .reveal-word.lit .punct{color:var(--ink);}
+  @media (prefers-reduced-motion: reduce){
+    .hero{height:auto;}
+    .hero-pin{position:relative;}
+    .scroll-fill .reveal-word{color:var(--ink); transition:none;}
+    .scroll-fill .word-hover .reveal-word{color:var(--accent);}
+    .scroll-fill .reveal-word .punct{color:var(--ink);}
+  }
+  h1.display em{font-style:italic; font-weight:300; margin-left:0.08em;}
+  .hero-foot{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-top:56px; padding-top:24px; border-top:1px solid var(--line);
+    flex-wrap:wrap; gap:24px;
+  }
+  .hero-sub{max-width:420px; color:var(--ink-dim); font-size:15px; line-height:1.6;}
+
+  /* ---------- SECTION HEADS ---------- */
+  .section-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    padding:64px 64px 32px; gap:24px; flex-wrap:wrap;
+  }
+  .section-head .tag{
+    font-family:var(--font-nav); font-weight:500; font-size:12px; text-transform:uppercase;
+    letter-spacing:0.1em; color:#6B6A6B; margin-bottom:14px; display:block;
+  }
+  .section-head h2{
+    font-family:var(--font-display); font-weight:400; font-size:clamp(26px,3.2vw,44px);
+    letter-spacing:-0.02em; max-width:620px; color:var(--ink);
+  }
+  .section-head .count{
+    font-family:var(--font-nav); font-weight:500; font-size:13px; color:var(--ink-dim);
+    white-space:nowrap;
+  }
+
+  /* ---------- WORK: horizontal scroll spec-sheet cards ---------- */
+  .work-rail{
+    display:flex; gap:28px; overflow-x:auto; padding:0 64px 64px;
+    scroll-snap-type:x mandatory; scrollbar-width:none;
+    scroll-padding-inline:64px; /* snap cards to the padded edge, not the screen edge */
+  }
+  .work-rail::-webkit-scrollbar{display:none;}
+  .work-card{
+    scroll-snap-align:start; flex:0 0 auto;
+    width:min(78vw, 620px); background:var(--panel);
+    border:1px solid var(--line); border-radius:20px; overflow:hidden;
+    display:flex; flex-direction:column; transition:border-color .3s ease;
+  }
+  .work-card:hover{border-color:var(--accent-dim);}
+  .work-thumb{
+    aspect-ratio:4/3; position:relative; overflow:hidden;
+    background:linear-gradient(160deg, var(--panel-2), #0e0e10);
+  }
+  .work-thumb svg{width:100%;height:100%;display:block;}
+  /* Raw screenshots: inset on a coloured backdrop, bleeding off the bottom, to match the baked-in covers */
+  .work-thumb--inset{background:var(--thumb-bg, #a9c8b4);}
+  .work-thumb--inset img{
+    position:absolute; left:8%; top:10%; width:116%; max-width:none; height:auto;
+    border-radius:8px 0 0 0; box-shadow:0 12px 32px rgba(0,0,0,.22);
+  }
+  .work-meta{
+    padding:22px 24px 36px; border-top:1px solid var(--line);
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .work-row1{display:flex; justify-content:space-between; align-items:baseline; gap:12px;}
+  .work-title{font-family:var(--font-display); font-size:24px; font-weight:400; letter-spacing:-0.01em;}
+  .work-idx{font-family:var(--font-nav); font-weight:500; font-size:12px; color:#6B6A6B;}
+  .work-desc{color:var(--ink-dim); font-size:16px; line-height:1.55;}
+  .work-specs{
+    display:flex; gap:18px; flex-wrap:wrap; padding-top:22px; border-top:1px solid var(--line);
+    font-family:var(--font-nav); font-weight:500; font-size:12.6px; text-transform:uppercase;
+    letter-spacing:0.06em; color:var(--ink-dim);
+  }
+  .work-specs span b{color:var(--ink); font-weight:500; display:block; font-size:14.4px; margin-top:8px;}
+
+  /* ---------- ABOUT ---------- */
+  .about{
+    padding:96px 48px; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    display:grid; grid-template-columns:1fr 1.4fr; gap:64px;
+  }
+  .about-label{font-family:var(--font-display); font-style:italic; font-weight:300; font-size:clamp(40px, min(7vw, 8.5vh), 108px); line-height:1.25; letter-spacing:-0.03em; color:var(--ink); align-self:flex-start; text-align:left;}
+  .about p.lead{
+    font-family:var(--font-nav); font-weight:300; font-size:clamp(22px,2.6vw,34px);
+    line-height:1.35; color:var(--ink); margin-top:16px;
+  }
+  .about-stats{display:flex; flex-direction:column; gap:28px; align-self:start;}
+  .stat b{font-family:var(--font-nav); font-size:34px; font-weight:600; letter-spacing:-0.02em; color:#6B6A6B; display:block;}
+  .stat span{font-family:var(--font-nav); font-weight:500; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-dim);}
+
+  /* ---------- CTA / FOOTER ---------- */
+  .cta{
+    padding:120px 48px; text-align:center; position:relative;
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+  }
+  .cta h2{
+    font-family:var(--font-display); font-weight:400; font-size:clamp(34px,6vw,80px);
+    letter-spacing:-0.03em; max-width:900px; line-height:1.05;
+  }
+  .cta-btn{
+    font-family:var(--font-nav); font-weight:300; font-size:clamp(24px,3vw,32px);
+    letter-spacing:-0.01em; color:#f7cffc;
+    align-self:flex-start; text-align:left;
+    background:none; border:none; padding:0; border-radius:0;
+    display:inline-flex; align-items:center; gap:14px;
+    transition:color .25s ease;
+  }
+  .cta-btn svg{flex-shrink:0; width:0.75em; height:0.75em;}
+  .cta-btn svg{transition:transform .25s ease;}
+  .cta-btn:hover{animation:link-wiggle .6s ease-in-out;}
+  .cta-btn:hover svg{transform:translateX(4px);}
 
   footer{
-    margin-top:52px;
-    padding-top:22px;
-    border-top:1px solid var(--line);
-    font-size:12px;
-    color:var(--muted);
-    display:flex;
-    justify-content:space-between;
-    flex-wrap:wrap;
-    gap:8px;
+    padding:32px 48px 48px; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+    font-family:var(--font-nav); font-weight:400; font-size:14px; color:var(--ink-dim);
   }
+  .footer-links{display:flex; gap:24px;}
+  .foot-dot{margin:0 10px;}
+  .foot-clock{font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .foot-live{
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:#3ddc84; margin-right:8px; vertical-align:middle; position:relative; top:-1px;
+    animation:foot-pulse 2s ease-out infinite;
+  }
+  @keyframes foot-pulse{
+    0%  {box-shadow:0 0 0 0 rgba(61,220,132,.55);}
+    70% {box-shadow:0 0 0 7px rgba(61,220,132,0);}
+    100%{box-shadow:0 0 0 0 rgba(61,220,132,0);}
+  }
+  @media (prefers-reduced-motion: reduce){ .foot-live{animation:none;} }
+  .footer-links a{opacity:0.75; transition:opacity .2s, color .25s ease;}
+  .footer-links a:hover{opacity:1; color:#f7cffc; animation:link-wiggle .6s ease-in-out;}
+  @keyframes link-wiggle{
+    0%  {transform:rotate(0) translateY(0);}
+    20% {transform:rotate(-2.5deg) translateY(-1px);}
+    45% {transform:rotate(2deg) translateY(0);}
+    70% {transform:rotate(-1deg) translateY(-.5px);}
+    100%{transform:rotate(0) translateY(0);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    header nav a:hover, .footer-links a:hover, .cta-btn:hover, .back-link:hover{animation:none;}
+    .cta-btn:hover svg{transform:none;}
+  }
+
+  @media (min-width: 900px){
+    .work-rail{
+      /* same gap between the columns and between the rows */
+      --work-gap:120px;
+      display:grid; grid-template-columns:repeat(2, 1fr);
+      column-gap:var(--work-gap); row-gap:var(--work-gap);
+      overflow-x:visible; scroll-snap-type:none;
+    }
+    .work-card{width:auto;}
+  }
+
+  @media (max-width: 760px){
+    header{padding:20px 22px;}
+    header nav{display:none;}
+    .menu-toggle{display:block;}
+    .hero-pin{padding:110px 22px 48px;}
+    .hero-foot{flex-direction:column; align-items:flex-start;}
+    .section-head, .about, .cta, footer{padding-left:22px; padding-right:22px;}
+    .work-rail{padding-left:22px; padding-right:22px; scroll-padding-inline:22px;}
+    .about{grid-template-columns:1fr; gap:36px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .cta-btn{transition:none;}
+  }
+
+  /* line breaking: no single-word last lines in body text; even line lengths in headings */
+  p, li, dd, figcaption{text-wrap:pretty;}
+  h1, h2, h3, h4, .case-tagline, .about-label{text-wrap:balance;}
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <div class="cover">
-    <div class="eyebrow"><span class="dot"></span> Roll'd &middot; Order Online Reimagining</div>
-    <h1>00. Design Handoff &amp; Flow Index</h1>
-    <div class="cover-meta">
-      <span class="meta-pill">Scope <b>Mobile &amp; Desktop</b></span>
-      <span class="meta-pill">Source <b>prototype.html</b></span>
-    </div>
-    <div class="cover-ctas">
-      <a class="cover-cta" href="prototype.html?view=mobile">Open mobile prototype
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
-      </a>
-      <a class="cover-cta cover-cta-ghost" href="prototype.html?view=desktop">Open desktop prototype
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
-      </a>
-      <a class="cover-cta cover-cta-ghost" href="prd-index.html">OO-1863 PRD Index
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
-      </a>
-      <a class="cover-cta cover-cta-ghost" href="design-system.html">Design system
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
-      </a>
-    </div>
-  </div>
+<div class="grain"></div>
 
-  <div class="toolbar">
-    <div class="seg" role="group" aria-label="Platform">
-      <button type="button" data-view="mobile" aria-pressed="true">Mobile</button>
-      <button type="button" data-view="desktop" aria-pressed="false">Desktop</button>
-    </div>
-    <div class="coverage" id="coverage"></div>
-  </div>
+<header>
+  <a class="logo" href="./" aria-label="Adeline Kusuma, home">Adeline Kusuma</a>
+  <nav>
+    <a href="#work">Work</a>
+    <a href="about.html">About</a>
+  </nav>
+  <button class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mobileNavOverlay">
+    <span></span><span></span>
+  </button>
+</header>
 
-  <div id="journeys"></div>
-
-  <footer>
-    <span>Roll'd Order Online Reimagining &middot; Design Handoff</span>
-    <span>Each chip opens <code>prototype.html</code> at that state, in the platform chosen above</span>
-  </footer>
-
+<div class="mobile-nav-overlay" id="mobileNavOverlay">
+  <nav>
+    <a href="#work">Work</a>
+    <a href="about.html">About</a>
+  </nav>
 </div>
 
 <script>
-/* Use cases per journey.
-   href: hash for prototype.html (q: extra query string).
-   m / d: status on mobile / desktop: built (default) · proposal · mobile (mobile layout for now) · none (not yet) */
-const JOURNEYS = [
-  { title:'Start an order', desc:'Landing page, choosing HQ / Non-HQ, order type, store and time.', groups:[
-    { label:'Entry', items:[
-      { name:'Landing page', href:'screen-landing' },
-      { name:'HQ: select order type', href:'screen-hq-order' },
-      { name:'Non-HQ: select order type', href:'screen-nonhq' },
-    ]},
-    { label:'Pick up', items:[
-      { name:'ASAP-only store (skips time)', href:'screen-nonhq,app-body!add:pickup-timing-asap' },
-      { name:'Pre-order-only store', href:'call:demoPickupPreorderOnly' },
-    ]},
-    { label:'Delivery', items:[
-      { name:'Address entry (Non-HQ)', href:'call:demoDeliveryStep' },
-      { name:'Address, then stores that deliver (HQ)', href:'call:demoHqDeliveryStep' },
-      { name:'ASAP-only store (skips time)', href:'call:demoDeliveryAsapOnly' },
-      { name:'Pre-order-only store', href:'call:demoDeliveryPreorderOnly' },
-      { name:'Address we can’t deliver to', href:'call:demoDeliveryUnserviceable' },
-    ]},
-    { label:'Dine-in', items:[
-      { name:'Table number', href:'call:demoDineInStep' },
-      { name:'Table pre-filled from QR code', href:'call:demoQrTable', q:'&table=12' },
-      { name:'Room service: room number', href:'call:demoRoomStep' },
-    ]},
-    { label:'Closed', items:[
-      { name:'Reopens later today (“Opens 5:00 PM”)', href:'screen-nonhq,app-body!add:delivery-opens-later', m:'proposal', d:'proposal' },
-      { name:'Closed today, no next date', href:'screen-nonhq,app-body!add:delivery-closed', m:'proposal', d:'proposal' },
-    ]},
-  ]},
-  { title:'Menu', desc:'Browsing, finding items and changing the order mid-way.', groups:[
-    { label:'Browse', items:[
-      { name:'Menu page', href:'screen-menu' },
-      { name:'Search', href:'screen-menu,screen-menu!add:search-active' },
-      { name:'Dietary filter', href:'screen-menu-filters' },
-      { name:'You might also like (cross-sell)', href:'screen-menu,menu-recommend-section!remove:hidden', d:'none' },
-    ]},
-    { label:'Change', items:[
-      { name:'Order type switcher', href:'screen-nonhq' },
-      { name:'Change order type with items in cart', href:'screen-menu,call:demoTypeChangePopup' },
-      { name:'Change store from side menu (HQ)', href:'call:demoSidebarStore' },
-    ]},
-  ]},
-  { title:'Item', desc:'Item detail and customising it.', groups:[
-    { items:[
-      { name:'Item detail', href:'call:demoItemDetail' },
-      { name:'Paid add-ons (modifiers)', href:'call:demoItemDetail' },
-      { name:'Special instructions', href:'call:demoItemDetail' },
-      { name:'Build Your Own Pho (level 2 & 3 modifiers)', href:'call:demoByoPho' },
-    ]},
-  ]},
-  { title:'Cart', desc:'Reviewing the order before checkout.', groups:[
-    { items:[
-      { name:'Cart review', href:'screen-cart' },
-      { name:'Upsell carousel', href:'screen-menu,suggestion-overlay' },
-      { name:'Items unavailable at that time', href:'screen-cart,call:demoUnavailableCart' },
-    ]},
-  ]},
-  { title:'Checkout', desc:'Guest and member checkout, offers and payment.', groups:[
-    { label:'Customer', items:[
-      { name:'Guest only (no loyalty)', href:'screen-checkout,screen-checkout!add:no-loyalty' },
-      { name:'Guest + log in to loyalty', href:'screen-checkout,screen-checkout!add:trigger-mode,otp-overlay!add:open' },
-      { name:'Guest + join loyalty', href:'screen-checkout,screen-checkout!add:trigger-mode' },
-      { name:'Logged in (loyalty)', href:'call:demoLoggedInCheckout' },
-    ]},
-    { label:'Order', items:[
-      { name:'Promo code / gift card', href:'screen-checkout' },
-      { name:'Payment method', href:'screen-payment' },
-      { name:'Change store from checkout (HQ)', href:'call:demoStoreChange' },
-    ]},
-  ]},
-  { title:'Account', desc:'Logging in, joining and the account page.', groups:[
-    { items:[
-      { name:'Login / join', href:'screen-signin' },
-      { name:'Sign up form', href:'screen-checkout,otp-overlay,otp-step-phone!add:hidden-step,otp-step-signup!remove:hidden-step' },
-      { name:'Sign up full form', href:'call:demoSignupFull' },
-      { name:'Loyalty detail (from side menu points)', href:'call:demoLoyalty' },
-      { name:'Member QR code', href:'call:demoLoyaltyQr' },
-      { name:'Account page', href:'screen-profile-settings' },
-    ]},
-  ]},
-  { title:'Store & support', desc:'Store details and social links.', groups:[
-    { items:[
-      { name:'Store info (map, hours, contact)', href:'screen-outlet-search' },
-      { name:'Social links', href:'screen-landing' },
-    ]},
-  ]},
-];
-
-const NOTES = { proposal:'Proposal', mobile:'Mobile layout for now', none:'Not yet' };
-let view = 'mobile';
-try { if (localStorage.getItem('flowIndexView') === 'desktop') view = 'desktop'; } catch (e) {}
-
-function esc(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
-
-function render(){
-  const key = view === 'mobile' ? 'm' : 'd';
-  const tally = { built:0, pending:0, none:0, total:0 };
-  let n = 0;
-  document.getElementById('journeys').innerHTML = JOURNEYS.map(j => {
-    n++;
-    let count = 0;
-    const groups = j.groups.map(g => {
-      const chips = g.items.map(it => {
-        const st = it[key] || 'built';
-        count++; tally.total++;
-        if (st === 'built') tally.built++; else if (st === 'none') tally.none++; else tally.pending++;
-        const dot = st === 'built' ? 'dot' : st === 'none' ? 'dot none' : 'dot pending';
-        const note = NOTES[st] ? `<span class="chip-note">${NOTES[st]}</span>` : '';
-        if (st === 'none') return `<span class="chip is-none"><span class="${dot}"></span>${esc(it.name)}${note}</span>`;
-        const url = `prototype.html?view=${view}${it.q || ''}#${it.href}`;
-        return `<a class="chip" href="${url.replace(/&/g,'&amp;')}"><span class="${dot}"></span>${esc(it.name)}${note}</a>`;
-      }).join('');
-      return `<div class="group">${g.label ? `<div class="group-label">${g.label}</div>` : ''}<div class="chips">${chips}</div></div>`;
-    }).join('');
-    return `<section class="journey">
-      <div class="journey-head"><h2><span class="num">${n}</span>${esc(j.title)}</h2><span class="journey-count">${count} use case${count > 1 ? 's' : ''}</span></div>
-      <p class="journey-desc">${esc(j.desc)}</p>${groups}</section>`;
-  }).join('');
-  document.getElementById('coverage').innerHTML =
-    `<span><b>${tally.built} of ${tally.total}</b> built on ${view}</span>` +
-    (tally.pending ? `<span class="legend"><span class="dot pending"></span>${tally.pending} proposal / mobile layout</span>` : '') +
-    (tally.none ? `<span class="legend"><span class="dot none"></span>${tally.none} not yet</span>` : '');
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
-}
-
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
-  view = b.dataset.view;
-  try { localStorage.setItem('flowIndexView', view); } catch (e) {}
-  render();
-}));
-render();
+(function(){
+  var btn = document.querySelector('.menu-toggle');
+  var overlay = document.getElementById('mobileNavOverlay');
+  if(!btn || !overlay) return;
+  function closeMenu(){
+    btn.classList.remove('open');
+    overlay.classList.remove('open');
+    btn.setAttribute('aria-expanded','false');
+    document.body.style.overflow='';
+  }
+  function openMenu(){
+    btn.classList.add('open');
+    overlay.classList.add('open');
+    btn.setAttribute('aria-expanded','true');
+    document.body.style.overflow='hidden';
+  }
+  btn.addEventListener('click', function(){
+    if(overlay.classList.contains('open')) closeMenu(); else openMenu();
+  });
+  overlay.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', closeMenu);
+  });
+})();
 </script>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-pin">
+  <h1 class="display scroll-fill">Adeline is a seasoned product designer <em>focused</em> in <span class="nobr"><span class="word-hover">digital product design</span>,</span> experienced delivering <em>end to end</em> solution for <span class="word-hover">SaaS</span> and <span class="nobr"><span class="word-hover">consumer apps</span>.</span></h1>
+  <script>
+    (function(){
+      var h1 = document.currentScript.previousElementSibling;
+      if(!h1 || !h1.classList.contains('display')) return;
+      var i = 0, revealed = 0, total = 0;
+      var focusPhrase = h1.querySelector('.word-hover');
+
+      // gentle wiggle on the first highlighted phrase: once the intro has finished, then every 2 minutes
+      function playWiggle(){
+        if(!focusPhrase || document.hidden) return;
+        focusPhrase.classList.remove('wiggle');
+        void focusPhrase.offsetWidth;
+        focusPhrase.classList.add('wiggle');
+        setTimeout(function(){ focusPhrase.classList.remove('wiggle'); }, 1400);
+      }
+      function startWiggle(){
+        setTimeout(playWiggle, 500);
+        setInterval(playWiggle, 120000);
+      }
+
+      function wrapWords(node){
+        if(node.nodeType === 3){
+          var parts = node.textContent.split(/(\s+)/);
+          var frag = document.createDocumentFragment();
+          parts.forEach(function(part){
+            if(part === '') return;
+            if(/^\s+$/.test(part)){
+              frag.appendChild(document.createTextNode(part));
+            } else {
+              var span = document.createElement('span');
+              span.className = 'reveal-word';
+              span.style.setProperty('--i', i++);
+              total++;
+              span.textContent = part;
+              span.addEventListener('animationend', function(e){
+                if(e.animationName !== 'wave-reveal') return;
+                e.target.classList.add('revealed');
+                revealed++;
+                if(revealed === total) startWiggle();
+              });
+              frag.appendChild(span);
+            }
+          });
+          node.parentNode.replaceChild(frag, node);
+        } else if(node.nodeType === 1){
+          Array.prototype.slice.call(node.childNodes).forEach(wrapWords);
+        }
+      }
+      // punctuation after a highlighted phrase (", " / ".") is held back and glued onto the phrase's
+      // last word below, so a line can never start with it
+      var heldPunct = [];
+      Array.prototype.slice.call(h1.querySelectorAll('.nobr')).forEach(function(n){
+        var phrase = n.querySelector('.word-hover'), t = phrase && phrase.nextSibling;
+        if(t && t.nodeType === 3 && /^\S+$/.test(t.textContent)){ heldPunct.push([phrase, t.textContent]); t.remove(); }
+      });
+      Array.prototype.slice.call(h1.childNodes).forEach(wrapWords);
+      heldPunct.forEach(function(p){
+        var w = p[0].querySelectorAll('.reveal-word'), last = w[w.length - 1];
+        if(!last) return;
+        var s = document.createElement('span'); s.className = 'punct'; s.textContent = p[1];
+        last.appendChild(s);
+      });
+
+      // scroll fill: light words in reading order as the pinned hero is scrolled through
+      var hero = h1.closest('.hero');
+      var words = h1.querySelectorAll('.reveal-word');
+      var startLit = 6; // "Adeline is a seasoned product designer" is lit from the start
+      var lastCount = -1, ticking = false;
+      function update(){
+        ticking = false;
+        var range = hero.offsetHeight - window.innerHeight;
+        var p = range > 0 ? Math.min(Math.max(window.scrollY / (range * 0.85), 0), 1) : 1;
+        var count = Math.round(startLit + p * (words.length - startLit));
+        if(count === lastCount) return;
+        lastCount = count;
+        for(var k = 0; k < words.length; k++) words[k].classList.toggle('lit', k < count);
+      }
+      function onScroll(){ if(!ticking){ ticking = true; requestAnimationFrame(update); } }
+      window.addEventListener('scroll', onScroll, {passive:true});
+      window.addEventListener('resize', onScroll);
+      update();
+    })();
+  </script>
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="work">
+  <div class="section-head">
+    <div>
+      <h2>Featured works</h2>
+    </div>
+  </div>
+
+  <div class="work-rail">
+
+    <!-- CARD 1 -->
+    <a class="work-card" href="work/pos-mapping/">
+      <div class="work-thumb">
+        <img src="work/pos-mapping/assets/title-cover-white.png" alt="Zeemart Buyer Hub POS-to-inventory mapping screen" style="width:100%; height:100%; object-fit:cover; object-position:top;">
+      </div>
+      <div class="work-meta">
+        <div class="work-row1">
+          <span class="work-title">POS Mapping, Zeemart Buyer Hub</span>
+          <span class="work-idx">01</span>
+        </div>
+        <p class="work-desc">Designing a mapping experience that connects Point of Sales menu items to F&amp;B inventory recipes</p>
+        <div class="work-specs">
+          <span>Year<b>2024</b></span>
+          <span>Platform<b>Desktop web</b></span>
+        </div>
+      </div>
+    </a>
+
+    <!-- CARD 2 -->
+    <a class="work-card" href="work/reimagining-oo/">
+      <div class="work-thumb">
+        <img src="work/reimagining-oo/assets/cover-2.1-no-label.png" alt="Roll'd online ordering meal deals screen, phone mockup on a coral background" style="width:100%; height:100%; object-fit:cover; object-position:center;">
+      </div>
+      <div class="work-meta">
+        <div class="work-row1">
+          <span class="work-title">Reimagining Online Ordering, Roll'd</span>
+          <span class="work-idx">02</span>
+        </div>
+        <p class="work-desc">Refreshing a legacy online ordering platform so enterprise F&amp;B brands can express their own branding.</p>
+        <div class="work-specs">
+          <span>Year<b>2025</b></span>
+          <span>Platform<b>Mobile web</b></span>
+        </div>
+      </div>
+    </a>
+
+    <!-- CARD 3 -->
+    <a class="work-card" href="work/sh-revamp/">
+      <div class="work-thumb">
+        <img src="work/sh-revamp/assets/hero.png" alt="Supplier Hub Upcoming Orders view, orders grouped by delivery date" style="width:100%; height:100%; object-fit:cover; object-position:top;">
+      </div>
+      <div class="work-meta">
+        <div class="work-row1">
+          <span class="work-title">Supplier Hub, Orders Revamp</span>
+          <span class="work-idx">03</span>
+        </div>
+        <p class="work-desc">Bringing kanban-style clarity to how F&amp;B suppliers track and fulfill upcoming orders.</p>
+        <div class="work-specs">
+          <span>Year<b>2024</b></span>
+          <span>Platform<b>Web</b></span>
+        </div>
+      </div>
+    </a>
+
+    <!-- CARD 4 -->
+    <a class="work-card" href="work/theme-builder/">
+      <div class="work-thumb work-thumb--inset">
+        <img src="work/theme-builder/assets/after-preview.jpg" alt="Theme builder colour controls beside a live storefront preview">
+      </div>
+      <div class="work-meta">
+        <div class="work-row1">
+          <span class="work-title">Online Ordering Theme Builder</span>
+          <span class="work-idx">04</span>
+        </div>
+        <p class="work-desc">Letting a non-designer onboarding team brand a restaurant's store in minutes, with contrast checked for them.</p>
+        <div class="work-specs">
+          <span>Year<b>2026</b></span>
+          <span>Platform<b>Web</b></span>
+        </div>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contact">
+  <span class="about-label">Glad we could cross paths</span>
+  <a class="cta-btn" href="mailto:adelinekusuma1@gmail.com">Get in touch<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12H20M14 18L20 12L14 6"/></svg></a>
+</section>
+
+<footer>
+  <span>© 2026<span class="foot-dot" aria-hidden="true">•</span><time class="foot-clock" aria-label="Current time in Jakarta"><span class="foot-live" aria-hidden="true"></span>Jakarta <span class="foot-clock-time">--:--</span> WIB</time><span class="foot-dot" aria-hidden="true">•</span>Available worldwide</span>
+  <div class="footer-links">
+    <a href="assets/CV%20Adeline%202026%20Final.pdf" target="_blank" rel="noopener">Resume</a>
+    <a href="https://www.linkedin.com/in/adeline-atm/" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+</footer>
+
+<script>
+/* live Jakarta clock in the footer */
+(function(){
+  var el = document.querySelector('.foot-clock-time');
+  if(!el) return;
+  var fmt;
+  try{
+    fmt = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Jakarta', hour:'2-digit', minute:'2-digit', hour12:false});
+  }catch(e){ return; }
+  function tick(){
+    var t = fmt.format(new Date());
+    if(el.textContent !== t) el.textContent = t;
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+
+
 </body>
 </html>
